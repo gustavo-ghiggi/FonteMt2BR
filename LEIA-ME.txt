@@ -1,0 +1,23 @@
+FonteMt2BR - fonte classica do Metin2 BR
+=========================================
+
+COMO USAR
+1. Feche o jogo.
+2. Copie o FonteMt2BR.exe para a pasta do jogo (onde ficam o .exe do jogo e a pasta "pack").
+3. De dois cliques no FonteMt2BR.exe e escolha:
+     1) Aplicar     - aplica a fonte Tahoma, letras espacadas e janelas ajustadas
+     2) Restaurar   - volta os arquivos originais
+4. Abra o jogo.
+
+Saiu atualizacao do jogo? Rode o FonteMt2BR.exe de novo.
+Os backups ficam na pasta "fontpatch_backup", dentro da pasta do jogo.
+
+AVISOS
+- Confira as regras do seu servidor: alguns proibem client modificado.
+- Se o Windows avisar "O Windows protegeu o computador", clique em
+  "Mais informacoes" e depois em "Executar assim mesmo".
+- Se o Windows bloquear o JOGO depois do patch ("Controle Inteligente de
+  Aplicativos"), use a opcao Restaurar ou veja o README no GitHub.
+- Jogo em "Arquivos de Programas"? Rode o FonteMt2BR.exe como administrador.
+
+Codigo-fonte e novidades: https://github.com/ghiggihub/FonteMt2BR
