@@ -8,7 +8,7 @@ if not exist "%CSC%" (
   exit /b 1
 )
 if not exist "%~dp0dist" mkdir "%~dp0dist"
-"%CSC%" -nologo -optimize+ -win32icon:"%~dp0src\app.ico" -out:"%~dp0dist\FonteMt2BR.exe" "%~dp0src\EterPack.cs" "%~dp0src\Program.cs"
+"%CSC%" -nologo -optimize+ -target:winexe -r:System.Windows.Forms.dll -r:System.Drawing.dll -win32icon:"%~dp0src\app.ico" -out:"%~dp0dist\FonteMt2BR.exe" "%~dp0src\EterPack.cs" "%~dp0src\Program.cs" "%~dp0src\MainForm.cs"
 if errorlevel 1 exit /b 1
 if exist "%~dp0dist\FonteMt2BR.zip" del "%~dp0dist\FonteMt2BR.zip"
 powershell -NoProfile -Command "Compress-Archive -Path '%~dp0dist\FonteMt2BR.exe','%~dp0LEIA-ME.txt' -DestinationPath '%~dp0dist\FonteMt2BR.zip'"

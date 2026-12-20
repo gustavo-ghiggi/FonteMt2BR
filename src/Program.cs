@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 [assembly: AssemblyTitle("FonteMt2BR")]
 [assembly: AssemblyProduct("FonteMt2BR")]
 [assembly: AssemblyDescription("Fonte classica do Metin2 BR para clients de Metin2")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace Metin2FontPatcher
 {
@@ -24,106 +24,38 @@ namespace Metin2FontPatcher
         public int FontSize = 13;
         public int ButtonFontSize = 12;
         public bool Spacing = true;
-        public string Action;      // "apply" | "restore" | null (menu)
-        public bool NoPause;
     }
 
-    static class Program
+    // Para onde vão as mensagens (a janela troca isto pela caixa de texto).
+    static class Log
+    {
+        public static Action<string> Sink = delegate (string m) { Log.Line(m); };
+        public static void Line() { Sink(""); }
+        public static void Line(string m) { Sink(m); }
+    }
+
+    static partial class Program
     {
         const string BackupDirName = "fontpatch_backup";
         const string StateFileName = "state.txt";
 
-        static int Main(string[] args)
-        {
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.Title = "FonteMt2BR";
-            var opt = ParseArgs(args);
-            int rc = 0;
-            try
-            {
-                Console.WriteLine("=== FonteMt2BR - fonte classica do Metin2 BR ===");
-                Console.WriteLine();
-                if (opt.Dir == null) opt.Dir = FindClientDir();
-                if (opt.Dir == null)
-                {
-                    Console.WriteLine("Não achei um client de Metin2 aqui.");
-                    Console.WriteLine("Coloque este programa na pasta do jogo (onde ficam o .exe e a pasta \"pack\") e rode de novo.");
-                    rc = 1;
-                }
-                else
-                {
-                    Console.WriteLine("Client: " + opt.Dir);
-                    Console.WriteLine();
-                    if (opt.Action == null) Menu(opt);
-                    if (opt.Action == "apply") rc = Apply(opt);
-                    else if (opt.Action == "restore") rc = Restore(opt.Dir);
-                }
-            }
-            catch (IOException ex)
-            {
-                Console.WriteLine();
-                Console.WriteLine("ERRO ao acessar arquivos: " + ex.Message);
-                Console.WriteLine("Feche o jogo e tente de novo. Se o jogo estiver em \"Arquivos de Programas\", rode como administrador.");
-                rc = 1;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine();
-                Console.WriteLine("ERRO: " + ex.Message);
-                rc = 1;
-            }
-            if (!opt.NoPause)
-            {
-                Console.WriteLine();
-                Console.Write("Pressione ENTER para sair...");
-                Console.ReadLine();
-            }
-            return rc;
-        }
-
-        static Options ParseArgs(string[] a)
-        {
-            var o = new Options();
-            for (int i = 0; i < a.Length; i++)
-            {
-                switch (a[i].ToLowerInvariant())
-                {
-                    case "--apply": o.Action = "apply"; break;
-                    case "--restore": o.Action = "restore"; break;
-                    case "--dir": o.Dir = a[++i]; break;
-                    case "--size": o.FontSize = int.Parse(a[++i]); break;
-                    case "--button-size": o.ButtonFontSize = int.Parse(a[++i]); break;
-                    case "--no-spacing": o.Spacing = false; break;
-                    case "--no-pause": o.NoPause = true; break;
-                }
-            }
-            return o;
-        }
-
-        static void Menu(Options opt)
-        {
-            Console.WriteLine("1) Aplicar fonte Tahoma");
-            Console.WriteLine("2) Restaurar arquivos originais");
-            Console.WriteLine("3) Sair");
-            Console.Write("Escolha [1]: ");
-            string c = (Console.ReadLine() ?? "").Trim();
-            if (c == "2") { opt.Action = "restore"; return; }
-            if (c == "3") return;
-            opt.Action = "apply";
-            Console.WriteLine();
-        }
-
         // ---------------------------------------------------------------- client
 
-        static string FindClientDir()
+        internal static string FindClientDir()
         {
             var candidates = new List<string> { AppDomain.CurrentDomain.BaseDirectory, Environment.CurrentDirectory };
             foreach (var d in candidates)
             {
                 string dir = d.TrimEnd('\\', '/');
-                if (PackDirs(dir).Any(p => Directory.GetFiles(p, "*.eix").Length > 0)) return dir;
+                if (IsClientDir(dir)) return dir;
             }
             return null;
+        }
+
+        internal static bool IsClientDir(string dir)
+        {
+            try { return Directory.Exists(dir) && PackDirs(dir).Any(p => Directory.GetFiles(p, "*.eix").Length > 0); }
+            catch { return false; }
         }
 
         static IEnumerable<string> PackDirs(string dir)
@@ -180,9 +112,9 @@ namespace Metin2FontPatcher
                 byte[] bytes = File.ReadAllBytes(exe);
                 if (ci.IndexKey == null)
                 {
-                    Console.Write("Procurando a chave dos packs em " + Path.GetFileName(exe) + "... ");
+                    Log.Line("Procurando a chave dos packs em " + Path.GetFileName(exe) + "...");
                     var k = FindKey(bytes, sampleEix);
-                    Console.WriteLine(k != null ? "encontrada." : "não encontrada.");
+                    Log.Line(k != null ? "  chave encontrada." : "  chave não encontrada.");
                     if (k == null) continue;
                     ci.IndexKey = k;
                 }
@@ -208,12 +140,12 @@ namespace Metin2FontPatcher
 
         // ---------------------------------------------------------------- apply
 
-        static int Apply(Options opt)
+        internal static int Apply(Options opt)
         {
-            Console.WriteLine("Analisando o client...");
+            Log.Line("Analisando o client...");
             var ci = Analyze(opt.Dir);
-            Console.WriteLine("Executável: " + (ci.ExePath != null ? Path.GetFileName(ci.ExePath) : "(não identificado)"));
-            Console.WriteLine();
+            Log.Line("Executável: " + (ci.ExePath != null ? Path.GetFileName(ci.ExePath) : "(não identificado)"));
+            Log.Line();
 
             // Quais packs têm arquivos que vamos alterar?
             var targets = new Dictionary<string, List<string>>();
@@ -239,15 +171,10 @@ namespace Metin2FontPatcher
 
             SaveState(opt.Dir, files);
 
-            Console.WriteLine("Resultado:");
-            foreach (var r in report) Console.WriteLine("  " + r);
-            Console.WriteLine();
-            Console.WriteLine("Pronto! Abra o jogo para ver. Backup dos originais em: " + Path.Combine(opt.Dir, BackupDirName));
-            if (ci.ExePath != null)
-            {
-                Console.WriteLine();
-                Console.WriteLine("Se o Windows bloquear o jogo (\"Controle Inteligente de Aplicativos\"), veja o README.");
-            }
+            Log.Line("Resultado:");
+            foreach (var r in report) Log.Line("  " + r);
+            Log.Line();
+            Log.Line("Pronto! Abra o jogo para ver. Backup dos originais em: " + Path.Combine(opt.Dir, BackupDirName));
             return 0;
         }
 
@@ -505,26 +432,26 @@ namespace Metin2FontPatcher
             File.WriteAllLines(Path.Combine(dir, BackupDirName, StateFileName), lines);
         }
 
-        static int Restore(string dir)
+        internal static int Restore(string dir)
         {
             var state = LoadState(dir);
-            if (state.Count == 0) { Console.WriteLine("Nenhum backup encontrado: nada a restaurar."); return 1; }
+            if (state.Count == 0) { Log.Line("Nenhum backup encontrado: nada a restaurar."); return 1; }
             string bdir = Path.Combine(dir, BackupDirName);
             foreach (var kv in state)
             {
                 string f = Path.Combine(dir, kv.Key), bak = Path.Combine(bdir, kv.Key);
-                if (!File.Exists(bak)) { Console.WriteLine("[--] sem backup de " + kv.Key); continue; }
+                if (!File.Exists(bak)) { Log.Line("[--] sem backup de " + kv.Key); continue; }
                 if (File.Exists(f) && Sha1(f) != kv.Value)
                 {
-                    Console.WriteLine("[--] " + kv.Key + " mudou desde o patch (atualização do jogo?): mantido como está.");
+                    Log.Line("[--] " + kv.Key + " mudou desde o patch (atualização do jogo?): mantido como está.");
                     continue;
                 }
                 File.Copy(bak, f, true);
-                Console.WriteLine("[ok] " + kv.Key + " restaurado");
+                Log.Line("[ok] " + kv.Key + " restaurado");
             }
             File.Delete(Path.Combine(bdir, StateFileName));
-            Console.WriteLine();
-            Console.WriteLine("Arquivos originais restaurados.");
+            Log.Line();
+            Log.Line("Arquivos originais restaurados.");
             return 0;
         }
     }

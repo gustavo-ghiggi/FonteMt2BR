@@ -6,7 +6,7 @@ Deixa a fonte do seu client de Metin2 com a cara do **Metin2 BR clássico**: fon
 
 ### [⬇️ Baixar FonteMt2BR.zip](https://github.com/ghiggihub/FonteMt2BR/releases/latest/download/FonteMt2BR.zip)
 
-É um executavél só, sem instalação. Ele faz backup de tudo antes de mexer e tem a opção de restaurar os originais. Funciona no Windows 10 e 11.
+É um executável só, sem instalação. Ele faz backup de tudo antes de mexer e tem a opção de restaurar os originais. Funciona no Windows 10 e 11.
 
 ## O que ele faz
 
@@ -24,11 +24,11 @@ Cada client é diferente. O patcher **procura** cada ponto em vez de usar posiç
 ## Como usar
 
 1. **Feche o jogo.**
-2. Extraia o zip e copie o `FonteMt2BR.exe` para a **pasta do jogo**, onde ficam o executável e a pasta `pack`.
-3. Dê dois cliques nele e escolha:
-   - **1) Aplicar**: aplica tudo.
-   - **2) Restaurar**: volta os arquivos originais.
-4. Abra o jogo.
+2. Extraia o zip e abra o `FonteMt2BR.exe`.
+3. Se ele não achar a pasta do jogo sozinho, clique em **Escolher pasta...** e selecione a pasta onde ficam o executável do jogo e a pasta `pack`.
+   (Dica: colocando o `FonteMt2BR.exe` dentro da pasta do jogo, ele já abre com ela selecionada.)
+4. Clique em **Aplicar fonte**. Para desfazer, use **Restaurar originais**.
+5. Abra o jogo.
 
 **Saiu atualização do jogo?** É só rodar o patcher de novo. Ele percebe que os arquivos são novos, faz um backup novo e reaplica. Rodar mais de uma vez não acumula nada, porque ele parte sempre dos originais.
 
