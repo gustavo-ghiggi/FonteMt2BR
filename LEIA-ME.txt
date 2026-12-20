@@ -3,11 +3,12 @@ FonteMt2BR - fonte classica do Metin2 BR
 
 COMO USAR
 1. Feche o jogo.
-2. Copie o FonteMt2BR.exe para a pasta do jogo (onde ficam o .exe do jogo e a pasta "pack").
-3. De dois cliques no FonteMt2BR.exe e escolha:
-     1) Aplicar     - aplica a fonte Tahoma, letras espacadas e janelas ajustadas
-     2) Restaurar   - volta os arquivos originais
-4. Abra o jogo.
+2. Abra o FonteMt2BR.exe.
+3. Se ele nao achar a pasta do jogo sozinho, clique em "Escolher pasta..."
+   e selecione a pasta onde ficam o .exe do jogo e a pasta "pack".
+   (Dica: com o FonteMt2BR.exe dentro da pasta do jogo, ela ja vem selecionada.)
+4. Clique em "Aplicar fonte". Para desfazer, use "Restaurar originais".
+5. Abra o jogo.
 
 Saiu atualizacao do jogo? Rode o FonteMt2BR.exe de novo.
 Os backups ficam na pasta "fontpatch_backup", dentro da pasta do jogo.
