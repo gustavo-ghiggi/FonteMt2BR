@@ -43,15 +43,6 @@ O programa não tem assinatura digital paga, então o Windows desconfia de qualq
 
 O código-fonte completo está neste repositório para quem quiser conferir o que o programa faz.
 
-## ⚠️ Antes de usar, leia
-
-- **Regras do servidor:** o patcher altera arquivos do client. Alguns servidores proíbem client modificado, mesmo que seja só a parte visual. **Confira as regras ou pergunte a um ADM.** O uso é por sua conta e risco.
-- **Windows bloqueando o jogo:** o executável do jogo modificado deixa de ser "conhecido" pelo Windows 11. Se aparecer *"O Controle Inteligente de Aplicativos bloqueou um aplicativo que pode não ser seguro"*, você tem duas opções:
-  - Desligar o recurso em *Segurança do Windows → Controle de aplicativos e do navegador → Controle Inteligente de Aplicativos*. Atenção: em muitas versões do Windows ele não pode ser religado sem reinstalar o sistema.
-  - Ou usar **Restaurar** e ficar sem as mudanças no executável.
-- **Antivírus:** programas que alteram outros executáveis às vezes são acusados por engano (falso positivo). O código está todo neste repositório para quem quiser conferir.
-- **Jogo em "Arquivos de Programas":** rode o patcher como administrador.
-
 ## Compatibilidade
 
 - Clients com packs **EterPack** (`.eix` + `.epk`, cabeçalho `MCOZ`), o formato clássico da maioria dos servidores baseados no client 40250. A chave de criptografia dos packs é encontrada automaticamente no executável.
