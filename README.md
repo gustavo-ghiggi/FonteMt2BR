@@ -4,7 +4,7 @@ Fonte padrão do Metin2 BR para servidores privados!
 
 Deixa a fonte do seu client de Metin2 com a cara do **Metin2 BR clássico**: fonte **Tahoma**, letras espaçadas como no client antigo, e janelas ajustadas para o texto caber.
 
-### [⬇️ Baixar FonteMt2BR.zip](https://github.com/ghiggihub/FonteMt2BR/releases/latest/download/FonteMt2BR.zip)
+### [⬇️ Baixar FonteMt2BR.zip](https://github.com/gustavo-ghiggi/FonteMt2BR/releases/latest/download/FonteMt2BR.zip)
 
 É um executável só, sem instalação. Ele faz backup de tudo antes de mexer e tem a opção de restaurar os originais. Funciona no Windows 10 e 11.
 

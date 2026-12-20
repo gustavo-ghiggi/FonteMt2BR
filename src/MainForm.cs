@@ -87,8 +87,8 @@ namespace Metin2FontPatcher
             logBox.Font = new Font("Consolas", 9f);
 
             var hint = new Label { Text = "Feche o jogo antes de aplicar. Um backup dos originais é feito automaticamente.", Location = new Point(20, 430), AutoSize = true, ForeColor = Text2 };
-            var link = new LinkLabel { Text = "github.com/ghiggihub/FonteMt2BR", Location = new Point(20, 448), AutoSize = true, LinkColor = Gold, ActiveLinkColor = Text1 };
-            link.LinkClicked += delegate { try { System.Diagnostics.Process.Start("https://github.com/ghiggihub/FonteMt2BR"); } catch { } };
+            var link = new LinkLabel { Text = "github.com/gustavo-ghiggi/FonteMt2BR", Location = new Point(20, 448), AutoSize = true, LinkColor = Gold, ActiveLinkColor = Text1 };
+            link.LinkClicked += delegate { try { System.Diagnostics.Process.Start("https://github.com/gustavo-ghiggi/FonteMt2BR"); } catch { } };
 
             Controls.AddRange(new Control[] { logo, title, subtitle, dirTitle, dirLabel, chooseBtn, applyBtn, restoreBtn, logBox, hint, link });
 

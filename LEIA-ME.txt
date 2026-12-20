@@ -21,4 +21,4 @@ AVISOS
   Aplicativos"), use a opcao Restaurar ou veja o README no GitHub.
 - Jogo em "Arquivos de Programas"? Rode o FonteMt2BR.exe como administrador.
 
-Codigo-fonte e novidades: https://github.com/ghiggihub/FonteMt2BR
+Codigo-fonte e novidades: https://github.com/gustavo-ghiggi/FonteMt2BR
