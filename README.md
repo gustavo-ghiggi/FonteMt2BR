@@ -4,7 +4,7 @@ Fonte padrão do Metin2 BR para servidores privados!
 
 Deixa a fonte do seu client de Metin2 com a cara do **Metin2 BR clássico**: fonte **Tahoma**, letras espaçadas como no client antigo, e janelas ajustadas para o texto caber.
 
-### [⬇️ Baixar FonteMt2BR.exe](https://github.com/ghiggihub/FonteMt2BR/releases/latest/download/FonteMt2BR.exe)
+### [⬇️ Baixar FonteMt2BR.zip](https://github.com/ghiggihub/FonteMt2BR/releases/latest/download/FonteMt2BR.zip)
 
 É um programa só, sem instalação. Ele faz backup de tudo antes de mexer e tem a opção de restaurar os originais. Funciona no Windows 10 e 11.
 
@@ -24,7 +24,7 @@ Cada client é diferente. O patcher **procura** cada ponto em vez de usar posiç
 ## Como usar
 
 1. **Feche o jogo.**
-2. Copie o `FonteMt2BR.exe` para a **pasta do jogo**, onde ficam o executável e a pasta `pack`.
+2. Extraia o zip e copie o `FonteMt2BR.exe` para a **pasta do jogo**, onde ficam o executável e a pasta `pack`.
 3. Dê dois cliques nele e escolha:
    - **1) Aplicar**: aplica tudo.
    - **2) Restaurar**: volta os arquivos originais.
@@ -38,7 +38,7 @@ Os backups ficam na pasta `fontpatch_backup`, dentro da pasta do jogo.
 
 O programa não tem assinatura digital paga, então o Windows desconfia de qualquer exe novo:
 
-- **No navegador:** *"FonteMt2BR.exe não é baixado com frequência"*. Clique nos **⋯** (ou na seta) e depois em **Manter**.
+- **No navegador:** *"FonteMt2BR.zip não é baixado com frequência"*. Clique nos **⋯** (ou na seta) e depois em **Manter**.
 - **Ao abrir:** *"O Windows protegeu o computador"*. Clique em **Mais informações** e depois em **Executar assim mesmo**.
 
 O código-fonte completo está neste repositório para quem quiser conferir o que o programa faz.
