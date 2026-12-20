@@ -1,0 +1,14 @@
+@echo off
+rem Compila o FonteMt2BR com o compilador C# que ja vem no Windows.
+setlocal
+set CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe
+if not exist "%CSC%" set CSC=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe
+if not exist "%CSC%" (
+  echo Compilador C# do .NET Framework 4 nao encontrado.
+  exit /b 1
+)
+if not exist "%~dp0dist" mkdir "%~dp0dist"
+"%CSC%" -nologo -optimize+ -win32icon:"%~dp0src\app.ico" -out:"%~dp0dist\FonteMt2BR.exe" "%~dp0src\EterPack.cs" "%~dp0src\Program.cs"
+if errorlevel 1 exit /b 1
+echo.
+echo OK: dist\FonteMt2BR.exe

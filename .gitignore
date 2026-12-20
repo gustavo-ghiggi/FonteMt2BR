@@ -1,0 +1,8 @@
+# Executável compilado: publique pela aba "Releases" do GitHub
+dist/
+*.exe
+
+# Nunca subir arquivos de jogo
+*.eix
+*.epk
+fontpatch_backup/
