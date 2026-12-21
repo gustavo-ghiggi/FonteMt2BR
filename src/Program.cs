@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 [assembly: AssemblyTitle("FonteMt2BR")]
 [assembly: AssemblyProduct("FonteMt2BR")]
 [assembly: AssemblyDescription("Fonte classica do Metin2 BR para clients de Metin2")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
 
 namespace Metin2FontPatcher
 {
@@ -183,7 +183,8 @@ namespace Metin2FontPatcher
             string n = name.ToLowerInvariant().Replace('\\', '/');
             return n.EndsWith("/locale_game.txt") || n == "locale_game.txt"
                 || n.EndsWith("uitooltip.py") || n == "ui.py" || n.EndsWith("/ui.py")
-                || n.EndsWith("selectcharacterwindow.py");
+                || n.EndsWith("selectcharacterwindow.py")
+                || n == "uiquest.py" || n.EndsWith("/uiquest.py");
         }
 
         static void PatchPack(string basePath, ClientInfo ci, Options opt, List<string> report)
@@ -206,6 +207,7 @@ namespace Metin2FontPatcher
                 if (n.EndsWith("locale_game.txt")) { result = PatchLocaleGame(text, opt.FontSize); what = "fonte Tahoma " + opt.FontSize; }
                 else if (n.EndsWith("uitooltip.py")) { result = PatchTooltip(text); what = "tooltips mais largos"; }
                 else if (n.EndsWith("selectcharacterwindow.py")) { result = PatchSelectCharacter(text); what = "\"Tempo de jogo\" sem cortar"; }
+                else if (n.EndsWith("uiquest.py")) { result = PatchQuest(text); what = "janela de quest/NPC sem texto ou botões saindo"; }
                 else { result = PatchUiButtons(text, opt.ButtonFontSize); what = "botões em Tahoma " + opt.ButtonFontSize; }
 
                 if (result == null) { report.Add("[--] " + e.Name + ": nada a alterar (padrão não encontrado)"); continue; }
@@ -265,6 +267,43 @@ namespace Metin2FontPatcher
             var re = new Regex(@"(def SetText\(self, text[^)]*\):[ \t]*(?:\r?\n[ \t]*)+if not self\.ButtonText:[ \t]*\r?\n[ \t]*textLine = TextLine\()(""Tahoma:\d+"")?\)");
             if (!re.IsMatch(t)) return null;
             return re.Replace(t, m => m.Groups[1].Value + "\"Tahoma:" + size + "\")");
+        }
+
+        static string PatchQuest(string t)
+        {
+            // 1) O texto do NPC quebra linha por número de caracteres (60, ou 36 no estilo 3).
+            //    Com Tahoma + espaçamento, 60 letras passam da janela: 60 -> 52 e 36 -> 31.
+            var cnt = new Regex(@"(event\.SetRestrictedCount\(\s*idx\s*,\s*)(\d+)(\s*\))");
+            bool found = cnt.IsMatch(t);
+            t = cnt.Replace(t, m =>
+            {
+                int v = int.Parse(m.Groups[2].Value);
+                int nv = v == 60 ? 52 : v == 36 ? 31 : v;
+                return m.Groups[1].Value + nv + m.Groups[3].Value;
+            });
+
+            // 2) Botões de resposta além do fundo da janela: a janela cresce para caber todos.
+            const string marker = "# FonteMt2BR: janela cresce para caber os botoes";
+            var mk = new Regex(@"(def MakeEachButton\(self, i\):(?:(?!\n\tdef )[\s\S])*?)(\r?\n)(\t\t)return button");
+            if (t.Contains(marker)) found = true;
+            else if (mk.IsMatch(t))
+            {
+                found = true;
+                t = mk.Replace(t, m =>
+                {
+                    string nl = m.Groups[2].Value, ind = m.Groups[3].Value;
+                    return m.Groups[1].Value + nl
+                        + ind + marker + nl
+                        + ind + "try:" + nl
+                        + ind + "\tbottom = button.GetLocalPosition()[1] + button.GetHeight() + 12" + nl
+                        + ind + "\tif self.board.GetHeight() < bottom:" + nl
+                        + ind + "\t\tself.board.SetSize(self.board.GetWidth(), bottom)" + nl
+                        + ind + "except:" + nl
+                        + ind + "\tpass" + nl
+                        + ind + "return button";
+                }, 1);
+            }
+            return found ? t : null;
         }
 
         static string PatchSelectCharacter(string t)
