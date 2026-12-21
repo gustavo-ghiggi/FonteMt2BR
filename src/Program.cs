@@ -13,15 +13,15 @@ using System.Text.RegularExpressions;
 [assembly: AssemblyTitle("FonteMt2BR")]
 [assembly: AssemblyProduct("FonteMt2BR")]
 [assembly: AssemblyDescription("Fonte classica do Metin2 BR para clients de Metin2")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
 
 namespace Metin2FontPatcher
 {
     class Options
     {
         public string Dir;
-        public int FontSize = 13;
+        public int FontSize = 14;
         public int ButtonFontSize = 12;
         public bool Spacing = true;
     }
@@ -184,7 +184,12 @@ namespace Metin2FontPatcher
             return n.EndsWith("/locale_game.txt") || n == "locale_game.txt"
                 || n.EndsWith("uitooltip.py") || n == "ui.py" || n.EndsWith("/ui.py")
                 || n.EndsWith("selectcharacterwindow.py")
-                || n == "uiquest.py" || n.EndsWith("/uiquest.py");
+                || n == "uiquest.py" || n.EndsWith("/uiquest.py")
+                || n == "svsideoi.py" || n.EndsWith("/svsideoi.py")
+                || n == "uicharacterdetails.py" || n.EndsWith("/uicharacterdetails.py")
+                || n.EndsWith("characterdetailswindow.py")
+                || n == "uicharacter.py" || n.EndsWith("/uicharacter.py")
+                || n.EndsWith("/passworddialog.py");
         }
 
         static void PatchPack(string basePath, ClientInfo ci, Options opt, List<string> report)
@@ -205,10 +210,15 @@ namespace Metin2FontPatcher
                 string n = e.Name.ToLowerInvariant();
                 string result; string what;
                 if (n.EndsWith("locale_game.txt")) { result = PatchLocaleGame(text, opt.FontSize); what = "fonte Tahoma " + opt.FontSize; }
-                else if (n.EndsWith("uitooltip.py")) { result = PatchTooltip(text); what = "tooltips mais largos"; }
+                else if (n.EndsWith("uitooltip.py")) { result = PatchTooltip(text); what = "tooltips se ajustam ao tamanho do texto"; }
+                else if (n.EndsWith("/passworddialog.py")) { result = PatchPasswordDialog(text); what = "janela de senha mais larga"; }
                 else if (n.EndsWith("selectcharacterwindow.py")) { result = PatchSelectCharacter(text); what = "\"Tempo de jogo\" sem cortar"; }
                 else if (n.EndsWith("uiquest.py")) { result = PatchQuest(text); what = "janela de quest/NPC sem texto ou botões saindo"; }
-                else { result = PatchUiButtons(text, opt.ButtonFontSize); what = "botões em Tahoma " + opt.ButtonFontSize; }
+                else if (n.EndsWith("uicharacterdetails.py")) { result = PatchDetails(text); what = "Detalhes de Personagem: nomes na fonte padrão e painel mais largo"; }
+                else if (n.EndsWith("characterdetailswindow.py")) { result = PatchDetailsWindow(text); what = "Detalhes de Personagem: janela mais larga"; }
+                else if (n.EndsWith("uicharacter.py")) { result = PatchQuestList(text); what = "aba Quests: nome longo quebra em 2 linhas"; }
+                else if (n.EndsWith("svsideoi.py")) { result = PatchSvside(text); what = "\"Clear\" e \"Delete\" do Bot Verify cabendo no botão"; }
+                else { result = PatchUiButtons(text, opt.ButtonFontSize); what = "botões em Tahoma " + opt.ButtonFontSize + " e dicas de botão sem sair da tela"; }
 
                 if (result == null) { report.Add("[--] " + e.Name + ": nada a alterar (padrão não encontrado)"); continue; }
                 if (result == text) { report.Add("[ok] " + e.Name + ": já estava aplicado"); continue; }
@@ -246,12 +256,47 @@ namespace Metin2FontPatcher
 
         static string PatchTooltip(string t)
         {
-            bool found = false;
-            t = AtLeast(t, @"^(DESC_WESTERN_MAX_WIDTH\s*=\s*)(\d+)", 280, ref found);
-            t = AtLeast(t, @"^(\s+TOOL_TIP_WIDTH\s*=\s*)(\d+)", 260, ref found);
-            t = AtLeast(t, @"^(\s+SKILL_TOOL_TIP_WIDTH\s*=\s*)(\d+)", 250, ref found);
-            t = AtLeast(t, @"^(\s+PARTY_SKILL_TOOL_TIP_WIDTH\s*=\s*)(\d+)", 400, ref found);
-            return found ? t : null;
+            // As larguras ficam as originais (item simples continua com a proporção do jogo).
+            // Cada linha adicionada que não couber faz o quadro crescer só o necessário,
+            // recentralizando o que já estava nele.
+            const string marker = "# FonteMt2BR: tooltip cresce para caber a linha";
+            if (t.Contains(marker)) return t;
+            var re = new Regex(@"(def AppendTextLine\(self, text, color = FONT_COLOR, centerAlign = True\):(?:(?!\n\tdef )[\s\S])*?(\r?\n)(\t\t)self\.childrenList\.append\(textLine\))");
+            if (!re.IsMatch(t)) return null;
+            string[] py =
+            {
+                marker,
+                "try:",
+                "\t_w = textLine.GetTextSize()[0] + 24",
+                "\tif _w > self.toolTipWidth:",
+                "\t\t_old = self.toolTipWidth",
+                "\t\t_dx = _w - _old",
+                "\t\tfor _c in self.childrenList:",
+                "\t\t\t(_x, _y) = _c.GetLocalPosition()",
+                "\t\t\tif abs(_x - _old / 2) <= 1:",
+                "\t\t\t\t_c.SetPosition(_w / 2, _y)",
+                "\t\t\telif _x > _old / 2:",
+                "\t\t\t\t_c.SetPosition(_x + _dx, _y)",
+                "\t\tself.toolTipWidth = _w",
+                "except:",
+                "\tpass",
+            };
+            return re.Replace(t, m =>
+            {
+                string nl = m.Groups[2].Value, ind = m.Groups[3].Value;
+                var sb = new StringBuilder(m.Groups[1].Value);
+                foreach (var line in py) sb.Append(nl + ind + line);
+                return sb.ToString();
+            }, 1);
+        }
+
+        static string PatchPasswordDialog(string t)
+        {
+            // Janela de senha (armazém / Item Mall): 250 -> 310 px para as frases caberem em Tahoma 14.
+            if (!Regex.IsMatch(t, @"""width""\s*:\s*250,") || !Regex.IsMatch(t, @"\b234\b")) return Regex.IsMatch(t, @"""width""\s*:\s*310,") ? t : null;
+            t = Regex.Replace(t, @"\b250\b", "310");
+            t = Regex.Replace(t, @"\b234\b", "294");
+            return t;
         }
 
         static string AtLeast(string t, string pattern, int min, ref bool found)
@@ -266,19 +311,56 @@ namespace Metin2FontPatcher
             // Texto de botão: "def SetText(self, text...):  if not self.ButtonText:  textLine = TextLine()"
             var re = new Regex(@"(def SetText\(self, text[^)]*\):[ \t]*(?:\r?\n[ \t]*)+if not self\.ButtonText:[ \t]*\r?\n[ \t]*textLine = TextLine\()(""Tahoma:\d+"")?\)");
             if (!re.IsMatch(t)) return null;
-            return re.Replace(t, m => m.Groups[1].Value + "\"Tahoma:" + size + "\")");
+            t = re.Replace(t, m => m.Groups[1].Value + "\"Tahoma:" + size + "\")");
+
+            // Dica de texto dos botões (ex.: "Retirada do Item Mall") não pode sair da tela.
+            const string marker = "# FonteMt2BR: dica do botao nao sai da tela";
+            var tip = new Regex(@"(def ShowToolTip\(self\):[ \t]*(\r?\n)(\t\t)if self\.ToolTipText:[ \t]*\r?\n\t\t\tself\.ToolTipText\.Show\(\))");
+            if (!t.Contains(marker) && tip.IsMatch(t))
+            {
+                t = tip.Replace(t, m =>
+                {
+                    string nl = m.Groups[2].Value, ind = m.Groups[3].Value + "\t";
+                    string[] py =
+                    {
+                        marker,
+                        "try:",
+                        "\t_tt = self.ToolTipText",
+                        "\tif hasattr(_tt, 'GetTextSize'):",
+                        "\t\tif not hasattr(_tt, '_fmPos'):",
+                        "\t\t\t_tt._fmPos = _tt.GetLocalPosition()",
+                        "\t\t_tt.SetPosition(_tt._fmPos[0], _tt._fmPos[1])",
+                        "\t\t_w = _tt.GetTextSize()[0]",
+                        "\t\t_gx = _tt.GetGlobalPosition()[0]",
+                        "\t\t_sw = wndMgr.GetScreenWidth()",
+                        "\t\t_dx = 0",
+                        "\t\tif _gx + _w / 2 > _sw - 4:",
+                        "\t\t\t_dx = (_sw - 4) - (_gx + _w / 2)",
+                        "\t\telif _gx - _w / 2 < 4:",
+                        "\t\t\t_dx = 4 - (_gx - _w / 2)",
+                        "\t\tif _dx:",
+                        "\t\t\t_tt.SetPosition(_tt._fmPos[0] + _dx, _tt._fmPos[1])",
+                        "except:",
+                        "\tpass",
+                    };
+                    var sb = new StringBuilder(m.Groups[1].Value);
+                    foreach (var line in py) sb.Append(nl + ind + line);
+                    return sb.ToString();
+                });
+            }
+            return t;
         }
 
         static string PatchQuest(string t)
         {
             // 1) O texto do NPC quebra linha por número de caracteres (60, ou 36 no estilo 3).
-            //    Com Tahoma + espaçamento, 60 letras passam da janela: 60 -> 52 e 36 -> 31.
+            //    Com Tahoma + espaçamento, 60 letras passam da janela: 60 -> 46 e 36 -> 28 (Tahoma 14).
             var cnt = new Regex(@"(event\.SetRestrictedCount\(\s*idx\s*,\s*)(\d+)(\s*\))");
             bool found = cnt.IsMatch(t);
             t = cnt.Replace(t, m =>
             {
                 int v = int.Parse(m.Groups[2].Value);
-                int nv = v == 60 ? 52 : v == 36 ? 31 : v;
+                int nv = v == 60 ? 46 : v == 36 ? 28 : v;
                 return m.Groups[1].Value + nv + m.Groups[3].Value;
             });
 
@@ -303,18 +385,189 @@ namespace Metin2FontPatcher
                         + ind + "return button";
                 }, 1);
             }
+
+            // 3) Botão "Próximo"/"OK"/"Cancelar" abaixo de um texto longo: a janela cresce para caber.
+            const string marker2 = "# FonteMt2BR: janela cresce para caber o botao Proximo";
+            var nb = new Regex(@"(def MakeNextButton\(self, button_type\):(?:(?!\n\tdef )[\s\S])*?)(\r?\n)(\t\t)self\.btnNext = b(?=\r?\n)");
+            if (t.Contains(marker2)) found = true;
+            else if (nb.IsMatch(t))
+            {
+                found = true;
+                t = nb.Replace(t, m =>
+                {
+                    string nl = m.Groups[2].Value, ind = m.Groups[3].Value;
+                    return m.Groups[1].Value + nl
+                        + ind + "self.btnNext = b" + nl
+                        + ind + marker2 + nl
+                        + ind + "try:" + nl
+                        + ind + "\t_bx, _by = b.GetLocalPosition()" + nl
+                        + ind + "\tb.SetPosition(_bx, _by + 8)" + nl
+                        + ind + "\tbottom = _by + 8 + b.GetHeight() + 14" + nl
+                        + ind + "\tif self.board.GetHeight() < bottom:" + nl
+                        + ind + "\t\tself.board.SetSize(self.board.GetWidth(), bottom)" + nl
+                        + ind + "except:" + nl
+                        + ind + "\tpass";
+                }, 1);
+            }
             return found ? t : null;
+        }
+
+        // Troca um número numa linha conhecida (só se o valor for o original).
+        static string SetNumber(string t, string pattern, string original, string value, ref int hits)
+        {
+            var re = new Regex(pattern);
+            var m = re.Match(t);
+            if (!m.Success || m.Groups[2].Value != original) return t;
+            hits++;
+            return re.Replace(t, m.Groups[1].Value + value + m.Groups[3].Value, 1);
+        }
+
+        static string PatchDetailsWindow(string t)
+        {
+            // Painel "Detalhes de Personagem": 36 px mais largo (Tahoma 14).
+            int hits = 0;
+            t = SetNumber(t, @"(?m)^(MAINBOARD_WIDTH\s*=\s*)(\d+)(.*)$", "200", "236", ref hits);
+            t = SetNumber(t, @"(?m)^(TITLE_BAR_WIDTH\s*=\s*)(\d+)(.*)$", "163", "199", ref hits);
+            return hits == 2 ? t : null;
+        }
+
+        static string PatchDetails(string t)
+        {
+            // Itens do painel: nome, caixa e valor andam 18-36 px; título da barra recentralizado.
+            int hits = 0;
+            t = SetNumber(t, @"(self\.horizontalbarName0\.SetPosition\()(\d+)(, 1\))", "85", "103", ref hits);
+            t = SetNumber(t, @"(self\.label0\.SetPosition\()(\d+)(, 0\))", "110", "146", ref hits);
+            t = SetNumber(t, @"(self\.labelvalue0\.SetPosition\()(\d+)(, 1\))", "135", "171", ref hits);
+            t = SetNumber(t, @"(self\.labelname0\.SetPosition\()(\d+)( , 0\))", "10", "28", ref hits);
+            if (hits != 4) return null;
+
+            // O nome é texto de botão (ficaria em Tahoma 12): volta para a fonte padrão do jogo.
+            const string marker = "# FonteMt2BR: nome na fonte padrao, igual aos valores";
+            var re = new Regex(@"(\r?\n)(\t+)(self\.labelname0\.SetText\(name\))");
+            if (!re.IsMatch(t)) return null;
+            return re.Replace(t, m =>
+            {
+                string nl = m.Groups[1].Value, ind = m.Groups[2].Value;
+                return nl + ind + m.Groups[3].Value
+                    + nl + ind + marker
+                    + nl + ind + "try:"
+                    + nl + ind + "\tif not getattr(self.labelname0, '_fmDef', False):"
+                    + nl + ind + "\t\t_o = self.labelname0.ButtonText"
+                    + nl + ind + "\t\t_t = ui.TextLine()"
+                    + nl + ind + "\t\t_t.SetParent(self.labelname0)"
+                    + nl + ind + "\t\t_t.SetPosition(self.labelname0.GetWidth()/2, self.labelname0.GetHeight()/2)"
+                    + nl + ind + "\t\t_t.SetVerticalAlignCenter()"
+                    + nl + ind + "\t\t_t.SetHorizontalAlignCenter()"
+                    + nl + ind + "\t\t_t.Show()"
+                    + nl + ind + "\t\tif _o:"
+                    + nl + ind + "\t\t\t_o.Hide()"
+                    + nl + ind + "\t\tself.labelname0.ButtonText = _t"
+                    + nl + ind + "\t\tself.labelname0._fmDef = True"
+                    + nl + ind + "\tself.labelname0.ButtonText.SetText(name)"
+                    + nl + ind + "except:"
+                    + nl + ind + "\tpass";
+            }, 1);
+        }
+
+        static string PatchQuestList(string t)
+        {
+            // Aba Quests: nome que não cabe antes da barra de rolagem quebra em 2 linhas
+            // (entre palavras); as linhas de tempo/contador descem 16 px só nessa quest.
+            const string marker = "# FonteMt2BR: nome de quest longo quebra em 2 linhas";
+            if (t.Contains(marker)) return t;
+            var re = new Regex(@"(\r?\n)(\t+)(self\.questNameList\[i\]\.SetText\(questName\))");
+            if (!re.IsMatch(t)) return null;
+            string[] py =
+            {
+                marker,
+                "try:",
+                "\t_n = self.questNameList[i]",
+                "\tif not hasattr(self, '_fm2Lines'):",
+                "\t\tself._fm2Lines = {}",
+                "\t\tself._fm2Pos = {}",
+                "\tif i not in self._fm2Pos:",
+                "\t\tself._fm2Pos[i] = (self.questLastTimeList[i].GetLocalPosition(), self.questLastCountList[i].GetLocalPosition())",
+                "\t_l2 = self._fm2Lines.get(i)",
+                "\tif _l2 is None:",
+                "\t\t_l2 = ui.TextLine()",
+                "\t\t_l2.SetParent(_n)",
+                "\t\t_l2.SetPosition(0, 16)",
+                "\t\tself._fm2Lines[i] = _l2",
+                "\t_maxw = 156",
+                "\t_words = questName.split(' ')",
+                "\t_line1 = questName",
+                "\t_rest = ''",
+                "\tif _n.GetTextSize()[0] > _maxw and len(_words) > 1:",
+                "\t\t_k = len(_words) - 1",
+                "\t\twhile _k > 1:",
+                "\t\t\t_n.SetText(' '.join(_words[:_k]))",
+                "\t\t\tif _n.GetTextSize()[0] <= _maxw:",
+                "\t\t\t\tbreak",
+                "\t\t\t_k -= 1",
+                "\t\t_line1 = ' '.join(_words[:_k])",
+                "\t\t_rest = ' '.join(_words[_k:])",
+                "\t_n.SetText(_line1)",
+                "\t(_tp, _cp) = self._fm2Pos[i]",
+                "\tif _rest:",
+                "\t\t_l2.SetText(_rest)",
+                "\t\t_l2.Show()",
+                "\t\tself.questLastTimeList[i].SetPosition(_tp[0], _tp[1] + 16)",
+                "\t\tself.questLastCountList[i].SetPosition(_cp[0], _cp[1] + 16)",
+                "\telse:",
+                "\t\t_l2.Hide()",
+                "\t\tself.questLastTimeList[i].SetPosition(_tp[0], _tp[1])",
+                "\t\tself.questLastCountList[i].SetPosition(_cp[0], _cp[1])",
+                "except:",
+                "\tpass",
+            };
+            return re.Replace(t, m =>
+            {
+                string nl = m.Groups[1].Value, ind = m.Groups[2].Value;
+                var sb = new StringBuilder(nl + ind + m.Groups[3].Value);
+                foreach (var line in py) sb.Append(nl + ind + line);
+                return sb.ToString();
+            }, 1);
+        }
+
+        static string PatchSvside(string t)
+        {
+            // Anti-bot "svside" (Bot Verify): "Clear" e "Delete" ficam em botões pequenos (small_button).
+            // Usa Tahoma 10 (tamanho par = nítido) só nesses dois botões.
+            const string marker = "# FonteMt2BR: Clear/Delete menores para caber no botao pequeno";
+            if (t.Contains(marker)) return t;
+            var re = new Regex(@"(\r?\n)(\t+)(self\.nmclear = self\.comp\.Button\([^\r\n]*)");
+            if (!re.IsMatch(t) || !t.Contains("self.nmdelete = self.comp.Button(")) return null;
+            return re.Replace(t, m =>
+            {
+                string nl = m.Groups[1].Value, ind = m.Groups[2].Value;
+                return nl + ind + m.Groups[3].Value
+                    + nl + ind + marker
+                    + nl + ind + "for _b in (self.nmdelete, self.nmclear):"
+                    + nl + ind + "\ttry:"
+                    + nl + ind + "\t\t_o = _b.ButtonText"
+                    + nl + ind + "\t\t_t = ui.TextLine(\"Tahoma:10\")"
+                    + nl + ind + "\t\t_t.SetParent(_b)"
+                    + nl + ind + "\t\t_t.SetPosition(_b.GetWidth()/2, _b.GetHeight()/2)"
+                    + nl + ind + "\t\t_t.SetVerticalAlignCenter()"
+                    + nl + ind + "\t\t_t.SetHorizontalAlignCenter()"
+                    + nl + ind + "\t\t_t.SetText(_o.GetText())"
+                    + nl + ind + "\t\t_t.Show()"
+                    + nl + ind + "\t\t_o.Hide()"
+                    + nl + ind + "\t\t_b.ButtonText = _t"
+                    + nl + ind + "\texcept:"
+                    + nl + ind + "\t\tpass";
+            }, 1);
         }
 
         static string PatchSelectCharacter(string t)
         {
-            // Caixa do "Tempo de jogo": empurra 7 px (83 -> 90) para o texto caber.
+            // Caixa do "Tempo de jogo": empurra 14 px (83 -> 97) para o texto caber (Tahoma 14).
             var slot = new Regex(@"(""character_play_time_slot"",[^{}]*?""x""\s*:\s*)83,");
             var value = new Regex(@"(""character_play_time_value"",[^{}]*?""x""\s*:\s*)83(\s*\+\s*91\s*/\s*2,)");
-            bool already = Regex.IsMatch(t, @"""character_play_time_slot"",[^{}]*?""x""\s*:\s*90,");
+            bool already = Regex.IsMatch(t, @"""character_play_time_slot"",[^{}]*?""x""\s*:\s*97,");
             if (!slot.IsMatch(t)) return already ? t : null;
-            t = slot.Replace(t, "${1}90,");
-            t = value.Replace(t, "${1}90$2");
+            t = slot.Replace(t, "${1}97,");
+            t = value.Replace(t, "${1}97$2");
             return t;
         }
 
