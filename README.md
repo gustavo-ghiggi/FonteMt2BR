@@ -8,6 +8,8 @@ Deixa a fonte do seu client de Metin2 com a cara do **Metin2 BR clássico**: fon
 
 É um executável só, sem instalação. Ele faz backup de tudo antes de mexer e tem a opção de restaurar os originais. Funciona no Windows 10 e 11.
 
+📋 O que mudou em cada versão: veja o [histórico de versões (CHANGELOG)](CHANGELOG.md).
+
 ## O que ele faz
 
 | Mudança | Onde |
