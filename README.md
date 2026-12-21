@@ -12,12 +12,19 @@ Deixa a fonte do seu client de Metin2 com a cara do **Metin2 BR clássico**: fon
 
 | Mudança | Onde |
 |---|---|
-| Fonte do jogo em **Tahoma 13** (grande 15, pequena 11) | `locale_game.txt` nos packs de locale |
+| Fonte do jogo em **Tahoma 14** (grande 16, pequena 12), tamanho em que O, S e d ficam redondos | `locale_game.txt` nos packs de locale |
 | Tira a **Arial forçada** pelo executável | executável do jogo |
 | **+1 pixel entre as letras**, como no Metin2 antigo | executável do jogo |
-| Tooltips de itens e skills **mais largos**, para os bônus não saírem do quadro | `uitooltip.py` |
-| Texto dos **botões em Tahoma 12**, nítido em qualquer tamanho de fonte | `ui.py` |
+| **Tooltips se ajustam ao texto**: item simples mantém o tamanho original, bônus longos alargam o quadro | `uitooltip.py` |
+| Texto dos **botões em Tahoma 12**, nítido; dicas de botão (ex.: Item Mall) **não saem da tela** | `ui.py` |
+| **Janela de NPC/quest**: texto quebra antes da borda e os botões (opções, Próximo) ficam dentro da janela | `uiquest.py` |
+| **Aba Quests**: nomes longos quebram em 2 linhas, sem cortar | `uicharacter.py` |
+| **Detalhes de Personagem**: nomes na fonte padrão e painel mais largo | `uicharacterdetails.py` |
 | **"Tempo de jogo"** cabendo na tela de seleção de personagem | `selectcharacterwindow.py` |
+| **Janela de senha** (armazém / Item Mall) mais larga | `passworddialog.py` |
+| **Bot Verify** (anti-bot svside): "Clear" e "Delete" cabendo nos botões | `svsideoi.py` |
+
+**Dica:** jogue na resolução nativa do monitor (por exemplo, tela cheia 1920×1080). Numa janela maior que a tela, ou numa resolução diferente da do monitor, o Windows estica a imagem e algumas letras parecem tortas.
 
 Cada client é diferente. O patcher **procura** cada ponto em vez de usar posições fixas. O que ele não encontrar, ele avisa e pula, sem estragar o resto.
 
