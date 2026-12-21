@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 [assembly: AssemblyTitle("FonteMt2BR")]
 [assembly: AssemblyProduct("FonteMt2BR")]
 [assembly: AssemblyDescription("Fonte classica do Metin2 BR para clients de Metin2")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 namespace Metin2FontPatcher
 {
@@ -245,8 +245,8 @@ namespace Metin2FontPatcher
         static string PatchTooltip(string t)
         {
             bool found = false;
-            t = AtLeast(t, @"^(DESC_WESTERN_MAX_WIDTH\s*=\s*)(\d+)", 270, ref found);
-            t = AtLeast(t, @"^(\s+TOOL_TIP_WIDTH\s*=\s*)(\d+)", 240, ref found);
+            t = AtLeast(t, @"^(DESC_WESTERN_MAX_WIDTH\s*=\s*)(\d+)", 280, ref found);
+            t = AtLeast(t, @"^(\s+TOOL_TIP_WIDTH\s*=\s*)(\d+)", 260, ref found);
             t = AtLeast(t, @"^(\s+SKILL_TOOL_TIP_WIDTH\s*=\s*)(\d+)", 250, ref found);
             t = AtLeast(t, @"^(\s+PARTY_SKILL_TOOL_TIP_WIDTH\s*=\s*)(\d+)", 400, ref found);
             return found ? t : null;
