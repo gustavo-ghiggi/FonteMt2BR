@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## Repositório (21/12/2026)
+- Autoria de todos os commits e tags unificada em **Gustavo Ghiggi** (conta `gustavo-ghiggi`), com o e-mail privado do GitHub.
+- O programa e os downloads das versões v1.0 a v1.4 não mudaram.
+
 ## v1.4
 - Fonte **Tahoma 14** (grande 16, pequena 12): nesse tamanho o O, o S e o d ficam redondos.
 - **Tooltips se ajustam ao texto**: item simples mantém o tamanho original e bônus longos alargam o quadro.
